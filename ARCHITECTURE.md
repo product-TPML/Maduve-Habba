@@ -7,9 +7,10 @@ A static home page for Prajavani's Maduve Habba section: plain HTML, CSS and Jav
 1. A small script in the `index.html` head adds `is-veiled` to `<html>` if the cloth should play. This stops the couple flashing up first. A 4-second timer removes the class if the main scripts never load.
 2. `js/config.js` sets `window.MH_CONFIG` (API path, image host, sponsor).
 3. `js/stories.js` fills the sponsor slots, then loads each `[data-collection]` section on its own, so one failure does not affect the others.
-4. `js/antarapata.js` runs the cloth.
+4. When a section's stories are on the page, `stories.js` fires `mh:stories` on it. `js/collections.js` listens and adds that section's interaction.
+5. `js/menu.js` runs the menu, and `js/antarapata.js` runs the cloth.
 
-The scripts load with `defer`, in that order. `antarapata.js` does not depend on the other two.
+The scripts load with `defer`, in this order: `config`, `menu`, `collections`, `stories`, `antarapata`. `collections.js` must load before `stories.js` so it does not miss the event. `menu.js` is independent. `antarapata.js` only reads the sponsor from `config.js`.
 
 ## Stories
 
@@ -30,13 +31,24 @@ API details are in the shared `api docs` repo, in `quintype-qt-website-api.md`.
 - **Lifecycle:** animation stops and listeners are removed once the cloth has fallen. A width change or a lost WebGL context ends it early. `sessionStorage` key `mh-unveiled` stops it replaying automatically in the same tab.
 - **Fallback:** the couple is always underneath, so any failure shows the plain hero.
 
+## Menu (`js/menu.js`)
+
+A silk panel drawn in CSS sits behind the links. The script finds the current section on scroll and sets `aria-current` on its link. The panel goes behind the link being pointed at or, if there is none, the current one. Its two edges move at different speeds, so it stretches as it slides. It rolls up when no section is current.
+
+## Collections (`js/collections.js`)
+
+- **Bangles:** a native scroll-snap row, so touch needs no extra code. Scrolling only sets each bangle's target. Each bangle follows on its own spring: the leading one is the stiffest and those behind it are looser, so they move one after another. Contact is checked, so they touch but do not overlap. The movement is applied inside each link, because a transform on the link itself would shift its snap point. Each ring turns by distance travelled divided by its drawn radius, so it rolls without sliding. Mouse dragging is added on top, and a drag never opens a story. The bangles roll in once, unless the reader has already used the row.
+- **Pleats:** one open at a time, using CSS `flex-grow`.
+- **Garland:** an SVG path, never added to the page, is measured from the photo positions, and flowers are placed along it. It stays in the gutter (desktop) or side margins (phone), clear of headlines. The path only moves down, so flowers can appear in order on scroll. They stay once shown. It is rebuilt when the list changes size.
+- **Jewellery box:** CSS 3D. Open is the default state; the script adds `is-closed`, so the stories stay visible if it fails. The lid hinges at the side on desktop and at the top on phones. The first tap on a closed box only opens it.
+
 ## Layout
 
 `css/style.css` has one block per section. Phone and tablet rules start at 899px. `--top-h` is the sticky header height; the hero height and anchor offsets use it. The font is Anek Kannada, from Google Fonts.
 
 ## Sponsor
 
-One `sponsor` object in `js/config.js` fills two slots, header and showcase panel. `null` hides both. Links use `rel="sponsored noopener"`. The current values are last season's (GRT Brides) and need confirming before launch.
+One `sponsor` object in `js/config.js` fills three placements: the header, the curtain and the inside of the box lid. The curtain logo is drawn into the cloth texture on a cream panel, so it is not a link; the header logo stays visible and clickable above it. If the curtain image fails to load, the curtain plays without it. `null` hides all three, and the lid shows the emblem. Sponsor artwork is never cropped. Links use `rel="sponsored noopener"`. The current values are last season's (GRT Brides) and need confirming before launch.
 
 ## Not included yet
 

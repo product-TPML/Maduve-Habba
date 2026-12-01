@@ -10,10 +10,10 @@
 
   // `sizes` per layout, so phones do not download desktop images.
   const SIZES = {
-    bride: (i) => i === 0 ? '(max-width: 899px) 100vw, 62vw' : '(max-width: 899px) 46vw, 30vw',
-    bridegroom: () => '(max-width: 899px) 130vw, 60vw',
-    'the-wedding-experience': (i) => i === 0 ? '(max-width: 899px) 100vw, 75vw' : '(max-width: 899px) 34vw, 75vw',
-    'the-wedding-shopping': () => '(max-width: 599px) 100vw, 34vw'
+    bride: '(max-width: 899px) 115vw, 54vw', // a 16:9 photo cropped to a circle
+    bridegroom: '(max-width: 899px) 130vw, 60vw',
+    'the-wedding-experience': '(max-width: 899px) 80vw, 44vw',
+    'the-wedding-shopping': '(max-width: 899px) 100vw, 44vw'
   };
 
   function el(tag, className, text) {
@@ -63,8 +63,9 @@
   function storyLink(story, index, slug) {
     const link = el('a', 'story');
     link.href = storyUrl(story);
+    link.style.setProperty('--i', index + 1);
     const frame = el('span', 'story__image');
-    if (story['hero-image-s3-key']) frame.append(storyImage(story, SIZES[slug](index)));
+    if (story['hero-image-s3-key']) frame.append(storyImage(story, SIZES[slug]));
     link.append(frame, el('h3', 'story__title', story.headline.trim()));
     return link;
   }
@@ -87,24 +88,14 @@
     }
   }
 
-  // Marks one story as open. The last one chosen stays open.
-  function openOnIntent(list) {
-    const links = [...list.children];
-    const open = (target) => links.forEach((l) => l.classList.toggle('is-open', l === target));
-    links.forEach((link) => {
-      link.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') open(link); });
-      link.addEventListener('focus', () => open(link));
-    });
-    open(links[0]);
-  }
-
   async function load(section) {
     const slug = section.dataset.collection;
     const limit = Number(section.dataset.limit);
     const list = section.querySelector('.stories');
     list.setAttribute('aria-busy', 'true');
-    list.replaceChildren(...Array.from({ length: limit }, () => {
+    list.replaceChildren(...Array.from({ length: limit }, (_, i) => {
       const ghost = el('div', 'story story--ghost');
+      ghost.style.setProperty('--i', i + 1);
       ghost.append(el('span', 'story__image'), el('span', 'story__title'));
       return ghost;
     }));
@@ -122,7 +113,7 @@
         return;
       }
       list.replaceChildren(...stories.map((s, i) => storyLink(s, i, slug)));
-      if (slug === 'bridegroom' || slug === 'the-wedding-experience') openOnIntent(list);
+      section.dispatchEvent(new CustomEvent('mh:stories')); // see collections.js
     } catch (error) {
       console.error('Maduve Habba: collection failed to load', error);
       const box = el('div', 'failed');

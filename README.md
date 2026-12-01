@@ -14,6 +14,8 @@ Open http://localhost:8090. Opening `index.html` directly will not load stories:
 |---|---|
 | `js/config.js` | Sponsor, API and image settings |
 | `js/stories.js` | Loads and renders the four collections and the sponsor |
+| `js/collections.js` | Bangles, pleats, garland and jewellery box |
+| `js/menu.js` | The silk panel behind the current menu item |
 | `js/antarapata.js` | The cloth: simulation, WebGL drawing, rice shower |
 | `css/style.css` | Layouts; colours are at the top |
 | `assets/` | Logo artwork (from the logo PDF), portraits and sponsor artwork |
@@ -34,7 +36,19 @@ Order follows the CMS. The `home` collection is not used because it does not inc
 
 ## Sponsor
 
-Edit `sponsor` in `js/config.js`, or set it to `null` to remove both placements. The current values are last season's (GRT Brides).
+The sponsor appears in the header, on the opening curtain and inside the jewellery box lid. Edit `sponsor` in `js/config.js`, or set it to `null` to remove them all (the lid then shows the Maduve Habba emblem). Panel artwork should be 4:5. Curtain artwork should be transparent and include "Powered by". The current values are last season's (GRT Brides).
+
+## Interactions
+
+| Part | Behaviour |
+|---|---|
+| Menu | A silk panel unrolls behind the current section's link and slides between links |
+| ವಧು | Bangles roll one after another by swipe, mouse drag, side buttons or keyboard |
+| ವರ | Pleats open on hover or focus; swipe on phones |
+| ಮದುವೆ ಅನುಭೂತಿ | A garland strings itself from photo to photo on scroll |
+| ಮದುವೆಯ ಶೋಕೇಸ್ | The jewellery box opens on scroll, tap or focus. Designed for four stories |
+
+With reduced motion, everything shows in its finished state.
 
 ## The cloth
 

@@ -37,7 +37,10 @@
       bool back = n.z < 0.0;
       if (back) n = -n;
       vec3 silk = texture2D(uColor, vUv).rgb;
-      float zari = texture2D(uZari, vUv).r;
+      // Mask: white is gold thread, green is the sponsor panel.
+      vec2 mask = texture2D(uZari, vUv).rg;
+      float zari = mask.r;
+      float label = clamp(mask.g - mask.r, 0.0, 1.0);
       if (back) { silk = mix(silk, vec3(0.80, 0.50, 0.05), 0.55); zari *= 0.4; }
 
       vec3 l = normalize(vec3(-0.55, -0.35, 0.76));
@@ -46,12 +49,14 @@
       float edge = 1.0 - n.z;
 
       // Shot silk: the kumkum weft shows where the cloth turns away.
-      vec3 base = mix(silk, vec3(0.74, 0.13, 0.10), smoothstep(0.04, 0.55, edge) * 0.55);
+      vec3 base = mix(silk, vec3(0.74, 0.13, 0.10), smoothstep(0.04, 0.55, edge) * 0.55 * (1.0 - 0.9 * label));
       // Shadows lean orange. Plain darkening turns yellow silk olive.
-      vec3 lit = base * mix(vec3(0.70, 0.42, 0.30), vec3(1.05), smoothstep(0.30, 0.92, diff));
+      vec3 shade = mix(vec3(0.70, 0.42, 0.30), vec3(1.05), smoothstep(0.30, 0.92, diff));
+      // Folds stay soft and neutral on the panel, so the logo keeps its colours.
+      vec3 lit = base * mix(shade, vec3(mix(0.84, 1.0, smoothstep(0.30, 0.92, diff))), label);
       float sheen = pow(max(dot(n, h), 0.0), 26.0);
       float glint = pow(max(dot(n, h), 0.0), 90.0);
-      lit += vec3(1.0, 0.62, 0.30) * sheen * 0.10;
+      lit += vec3(1.0, 0.62, 0.30) * sheen * 0.10 * (1.0 - label);
       lit += vec3(1.0, 0.84, 0.50) * zari * (sheen * 0.12 + glint * 0.26);
       gl_FragColor = vec4(lit, 1.0);
     }`;
@@ -106,11 +111,21 @@
     const borderTop = h - border;
 
     // Small woven buttas, leaving the middle clear for the emblem.
-    const artW = Math.min(w * 0.7, h * 0.74, 600);
-    const emblemH = artW * 0.78 * (art.emblem.height / art.emblem.width);
-    const wordH = artW * (art.word.height / art.word.width);
-    const artH = emblemH + wordH + unit;
-    const artY = (borderTop - artH) * 0.46;
+    // Sizes are fractions of the artwork width, so it all shrinks together to fit.
+    const emblemRatio = 0.78 * (art.emblem.height / art.emblem.width);
+    const wordRatio = art.word.height / art.word.width;
+    const panelWidth = 0.66;
+    const panelPad = 0.035;
+    const panelRatio = art.sponsor
+      ? (panelWidth - panelPad * 2) * (art.sponsor.height / art.sponsor.width) + panelPad * 2
+      : 0;
+    const gaps = art.sponsor ? unit * 1.9 : unit;
+    const room = (borderTop - unit * 1.35) * 0.9 - gaps;
+    const artW = Math.min(w * 0.7, h * 0.74, 600, room / (emblemRatio + wordRatio + panelRatio));
+    const emblemH = artW * emblemRatio;
+    const wordH = artW * wordRatio;
+    const artH = emblemH + wordH + artW * panelRatio + gaps;
+    const artY = (borderTop - unit * 1.35 - artH) * 0.5;
     const stepX = unit * 3.4;
     const stepY = unit * 2.7;
     g.fillStyle = gold;
@@ -159,6 +174,27 @@
       g.lineTo(x, y + unit * .34);
       g.lineTo(x - unit * .3, y);
       g.fill();
+    }
+
+    if (art.sponsor) {
+      // A cream silk panel with a gold edge. It keeps the sponsor's colours true.
+      const pw2 = artW * panelWidth;
+      const ph = artW * panelRatio;
+      const px = (w - pw2) / 2;
+      const py = artY + emblemH + wordH + gaps;
+      const edge = Math.max(2, unit * 0.14);
+      g.fillStyle = gold;
+      g.fillRect(px - edge * 3, py - edge * 3, pw2 + edge * 6, ph + edge * 6);
+      g.fillStyle = red;
+      g.fillRect(px - edge * 2, py - edge * 2, pw2 + edge * 4, ph + edge * 4);
+      g.fillStyle = gold;
+      g.fillRect(px - edge, py - edge, pw2 + edge * 2, ph + edge * 2);
+      g.fillStyle = mask ? '#0f0' : '#fff6e0'; // green marks the panel for the shader
+      g.fillRect(px, py, pw2, ph);
+      if (!mask) {
+        const pad = artW * panelPad;
+        g.drawImage(art.sponsor, px + pad, py + pad, pw2 - pad * 2, ph - pad * 2);
+      }
     }
 
     if (!mask) {
@@ -532,8 +568,12 @@
 
   async function hang() {
     if (run) return;
-    const [emblem, word] = await Promise.all([
-      loadImage('assets/emblem.webp'), loadImage('assets/wordmark.webp')
+    const { sponsor: deal } = window.MH_CONFIG || {};
+    const [emblem, word, sponsor] = await Promise.all([
+      loadImage('assets/emblem.webp'),
+      loadImage('assets/wordmark.webp'),
+      // A missing sponsor image must not stop the curtain.
+      deal && deal.curtain ? loadImage(deal.curtain.src).catch(() => null) : null
     ]);
     if (run) return;
     const W = hero.clientWidth, H = hero.clientHeight;
@@ -545,7 +585,7 @@
     gl.viewport(0, 0, canvas.width, canvas.height);
 
     const cloth = buildCloth(W, H);
-    const draw = createRenderer(gl, cloth, { emblem, word }, W, H);
+    const draw = createRenderer(gl, cloth, { emblem, word, sponsor }, W, H);
     for (let i = 0; i < 90; i++) simulate(cloth, i * STEP, false, null); // settle first
 
     const controller = new AbortController();
