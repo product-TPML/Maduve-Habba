@@ -19,33 +19,45 @@
 
   /* ---------- ವಧು: bangles ---------- */
 
-  // Returns the group that turns. The highlight stays still, as light does.
-  function drawBangle(holder) {
-    const art = svg('svg', { viewBox: '0 0 200 200', class: 'bangle__ring', 'aria-hidden': 'true' }, holder);
-    const turn = svg('g', {}, art);
-    const ring = (r, width, color, extra) =>
-      svg('circle', { cx: 100, cy: 100, r, fill: 'none', stroke: color, 'stroke-width': width, ...extra }, turn);
-    const beads = (r, size, count, color) => ring(r, size, color, {
+  // Two bangles around each photo: green glass outside, red glass inside.
+  // Each is its own layer, drawn once and then only turned. The shine is a
+  // third layer that stays still, as light does.
+  function drawBangles(holder) {
+    const layer = (name) =>
+      svg('svg', { viewBox: '0 0 200 200', class: `bangle__ring ${name}`, 'aria-hidden': 'true' }, holder);
+    const ring = (parent, r, width, color, extra) =>
+      svg('circle', { cx: 100, cy: 100, r, fill: 'none', stroke: color, 'stroke-width': width, ...extra }, parent);
+    const beads = (parent, r, size, count, color) => ring(parent, r, size, color, {
       'stroke-linecap': 'round', pathLength: count, 'stroke-dasharray': '0 1'
     });
 
-    ring(94.5, 8, '#0c6b41');           // green glass, the bride's colour
-    beads(94.5, 7, 16, '#d99a1c');
-    beads(94.5, 4.2, 16, '#fff0bf');    // stones
-    ring(88.6, 4, '#8a5a0c');
-    beads(88.6, 4, 108, '#f3c04a');     // gold beads
-    ring(84, 5.4, '#b0142c');           // red glass
-    beads(84, 1.8, 48, '#ffd873');
-    ring(80.2, 2.6, '#dca22e');         // gold edge
-
-    [[96.6, 1.6, 0.6], [85.6, 1.1, 0.5]].forEach(([r, width, opacity]) => {
-      svg('circle', {
-        cx: 100, cy: 100, r, fill: 'none', stroke: '#fff', 'stroke-width': width, opacity,
-        'stroke-linecap': 'round', pathLength: 100, 'stroke-dasharray': '13 87',
-        transform: 'rotate(205 100 100)'
-      }, art);
+    const red = layer('bangle__red');
+    ring(red, 82.7, 7.4, '#b0142c');
+    ring(red, 86, 1, '#e0a733');
+    ring(red, 79.5, 1.6, '#e0a733');
+    beads(red, 82.7, 4.6, 12, '#f3c04a');
+    beads(red, 82.7, 2.4, 12, '#7c0f31');
+    // Gold dashes between the stones make the red bangle's own turning easy to see.
+    ring(red, 82.7, 1.5, '#ffd873', {
+      pathLength: 12, 'stroke-dasharray': '.36 .64', 'stroke-dashoffset': '-.32'
     });
-    return turn;
+
+    const green = layer('bangle__green');
+    ring(green, 94.5, 8, '#0c6b41');
+    beads(green, 94.5, 7, 16, '#d99a1c');
+    beads(green, 94.5, 4.2, 16, '#fff0bf');
+    ring(green, 89, 3.6, '#8a5a0c');
+    beads(green, 89, 3.6, 108, '#f3c04a');
+
+    const shine = layer('bangle__shine');
+    ring(shine, 86.9, 0.9, 'rgba(44,16,37,.55)'); // the gap between the two bangles
+    [[96.6, 1.6, 0.6], [84.6, 1.1, 0.5]].forEach(([r, width, opacity]) => {
+      ring(shine, r, width, '#fff', {
+        opacity, 'stroke-linecap': 'round', pathLength: 100,
+        'stroke-dasharray': '13 87', transform: 'rotate(205 100 100)'
+      });
+    });
+    return { green, red };
   }
 
   function arrowButton(label, path) {
@@ -60,16 +72,33 @@
     return button;
   }
 
+  // Size of a bangle x widths from the middle. Smooth everywhere, with no corners.
+  const FAR = 0.34, BEND = 1.43;
+  const sizeAt = (x) => 1 - FAR * (1 - 1 / (1 + BEND * x * x));
+
+  // How far a bangle has turned (radians) after rolling x widths from the middle.
+  // This is distance divided by radius, added up as its size changes, so it
+  // rolls without slipping.
+  function turnAt(x) {
+    const flat = BEND * (1 - FAR);
+    const root = Math.sqrt(flat);
+    return 2 * ((BEND / flat) * x + ((1 - BEND / flat) * Math.atan(root * x)) / root);
+  }
+
+  // One number, `pos`, drives everything: which story is in the middle (2.5 is
+  // halfway from the third to the fourth). Every transform comes from it in the
+  // same frame. Native scrolling is not used, because the browser moves it out
+  // of step with scripts, which made the bangles shake.
   function bangles(section, list) {
     const items = [...list.children].map((link) => {
       const holder = document.createElement('span');
       holder.className = 'bangle';
-      const frame = link.querySelector('.story__image');
-      frame.before(holder);
-      holder.append(frame);
-      const title = link.querySelector('.story__title');
-      return { link, holder, title, turn: drawBangle(holder), width: 1, x: 0, v: 0, target: 0 };
+      const image = link.querySelector('.story__image');
+      image.before(holder);
+      holder.append(image);
+      return { link, holder, ...drawBangles(holder), redTurn: 0, redSpeed: 0 };
     });
+    const end = items.length - 1;
 
     const row = document.createElement('div');
     row.className = 'bangles';
@@ -79,199 +108,184 @@
     back.className = 'roller roller--back';
     next.className = 'roller roller--next';
     row.append(back, list, next);
+    list.classList.add('is-live');
+    list.scrollLeft = 0;
 
-    let index = 0, goal = 0, animation = 0, touched = false;
-    let frame = 0, last = 0, lastScroll = 0, direction = 1;
-    const home = () => (wide.matches ? Math.min(1, items.length - 1) : 0);
-    const leftFor = (i) => {
-      const link = items[i].link;
-      return link.offsetLeft + link.offsetWidth / 2 - list.clientWidth / 2;
-    };
+    const PACE = 7.5;       // how briskly the row reaches its goal
+    const ENTRANCE = 3;     // slower, for rolling in
+    const RED_PULL = 16;    // how strongly the red bangle is drawn after the green one
+    const RED_GRIP = 3;     // friction that brings the red bangle to rest
 
-    // Scrolling only sets where each bangle should be. Each one then rolls there
-    // on its own spring. x is its distance from the middle of the row.
-    function readScroll() {
-      const middle = list.scrollLeft + list.clientWidth / 2;
-      if (list.scrollLeft !== lastScroll) direction = list.scrollLeft > lastScroll ? 1 : -1;
-      lastScroll = list.scrollLeft;
-      let nearest = Infinity;
-      items.forEach((item, i) => {
-        item.width = item.link.offsetWidth;
-        item.target = item.link.offsetLeft + item.width / 2 - middle;
-        if (Math.abs(item.target) < nearest) { nearest = Math.abs(item.target); index = i; }
-      });
-      items.forEach((item, i) => item.link.classList.toggle('is-near', i === index));
-      back.disabled = index === 0;
-      next.disabled = index === items.length - 1;
-    }
+    const home = () => (wide.matches ? Math.min(1, end) : 0);
+    let width = 1, pos = calm.matches ? home() : Math.min(3, end);
+    let goal = pos, speed = 0, pace = PACE;
+    let held = false, touched = false;
+    let frame = 0, last = 0, near = -1, backOff = null, nextOff = null;
 
-    const scaleAt = (item) => 1 - Math.min(Math.abs(item.x) / item.width, 1.6) * 0.2;
-
-    // By place in line: 0 leads, 1 is the middle bangle, 2 and 3 trail behind.
-    const STIFFNESS = [230, 120, 58, 32];
-    const SLACK = [0.1, 0.24, 0.42, 0.58]; // the most each may lag, in bangle widths
-
-    function move(dt) {
-      let moving = false;
-      items.forEach((item, i) => {
-        const place = clamp((i - index) * direction + 1, 0, 3);
-        const k = STIFFNESS[place];
-        item.v += ((item.target - item.x) * k - item.v * 1.6 * Math.sqrt(k)) * dt;
-        item.x += item.v * dt;
-        const slack = SLACK[place] * item.width;
-        item.x = clamp(item.x, item.target - slack, item.target + slack);
-        if (Math.abs(item.v) > 2 || Math.abs(item.target - item.x) > 0.3) moving = true;
-      });
-      // Bangles stand on one floor, so two of them touch at 2 * sqrt(r1 * r2).
-      // The one behind is held back by the one in front.
-      for (let n = 1; n < items.length; n++) {
-        const front = items[direction > 0 ? n - 1 : items.length - n];
-        const behind = items[direction > 0 ? n : items.length - n - 1];
-        const touch = front.width * Math.sqrt(scaleAt(front) * scaleAt(behind));
-        if ((behind.x - front.x) * direction < touch) {
-          behind.x = front.x + touch * direction;
-          behind.v = front.v;
-        }
-      }
-      return moving;
-    }
-
-    // Each bangle turns by exactly the distance it travels, so it rolls and never slides.
     function paint() {
-      for (const item of items) {
-        const scale = scaleAt(item);
-        const lag = item.x - item.target;
-        item.holder.style.transform = `translateX(${lag.toFixed(2)}px) scale(${scale.toFixed(4)})`;
-        item.title.style.transform = `translateX(${lag.toFixed(2)}px)`;
-        const degrees = (item.x / ((item.width / 2) * scale)) * (180 / Math.PI);
-        item.turn.setAttribute('transform', `rotate(${degrees.toFixed(2)} 100 100)`);
+      items.forEach((item, i) => {
+        const x = i - pos;
+        item.link.style.transform = `translate3d(${(-pos * width).toFixed(3)}px,0,0)`;
+        item.holder.style.transform = `scale(${sizeAt(x).toFixed(5)})`;
+        item.green.style.transform = `rotate(${turnAt(x).toFixed(5)}rad)`;
+        item.red.style.transform = `rotate(${item.redTurn.toFixed(5)}rad)`;
+      });
+      // Only touch classes and buttons when something has changed.
+      const middle = clamp(Math.round(pos), 0, end);
+      if (middle !== near) {
+        near = middle;
+        items.forEach((item, i) => item.link.classList.toggle('is-near', i === near));
       }
+      const target = Math.round(goal);
+      if (backOff !== (target <= 0)) back.disabled = backOff = target <= 0;
+      if (nextOff !== (target >= end)) next.disabled = nextOff = target >= end;
     }
 
-    function settle() {
+    function rest() {
       cancelAnimationFrame(frame);
       frame = 0;
-      readScroll();
-      items.forEach((item) => { item.x = item.target; item.v = 0; });
+      pos = goal;
+      speed = 0;
+      items.forEach((item, i) => { item.redTurn = turnAt(i - pos); item.redSpeed = 0; });
       paint();
     }
 
-    function tick(now) {
-      const dt = clamp((now - last) / 1000, 0, 0.034) / 4;
-      last = now;
-      readScroll();
+    // The red bangle is loose inside the green one. It starts late, keeps going
+    // after the green one stops, then swings back and settles.
+    function turnRed(dt) {
       let moving = false;
-      for (let step = 0; step < 4; step++) moving = move(dt);
-      if (!moving && !animation) { settle(); return; }
+      const steps = Math.max(1, Math.ceil(dt / 0.005));
+      const h = dt / steps;
+      items.forEach((item, i) => {
+        const target = turnAt(i - pos);
+        for (let n = 0; n < steps; n++) {
+          item.redSpeed += ((target - item.redTurn) * RED_PULL - item.redSpeed * RED_GRIP) * h;
+          item.redTurn += item.redSpeed * h;
+        }
+        if (Math.abs(item.redSpeed) > 0.004 || Math.abs(target - item.redTurn) > 0.002) moving = true;
+      });
+      return moving;
+    }
+
+    function tick(now) {
+      const dt = clamp((now - last) / 1000, 0, 0.05);
+      last = now;
+      if (held) {
+        pos = goal;
+      } else if (dt > 0) {
+        // An exact critically damped spring. It keeps its speed when the goal
+        // changes, and gives the same motion at any frame rate.
+        const gap = pos - goal;
+        const pull = (speed + pace * gap) * dt;
+        const fade = Math.exp(-pace * dt);
+        speed = (speed - pace * pull) * fade;
+        pos = goal + (gap + pull) * fade;
+      }
+      const redMoving = turnRed(dt);
+      const rowMoving = held || Math.abs(pos - goal) * width > 0.05 || Math.abs(speed) * width > 1;
+      if (!rowMoving && !redMoving) { rest(); return; }
       paint();
       frame = requestAnimationFrame(tick);
     }
 
     function wake() {
-      if (calm.matches) { settle(); return; }
+      if (calm.matches) { rest(); return; }
       if (frame) return;
       last = performance.now();
       frame = requestAnimationFrame(tick);
     }
 
-    function stop() {
-      cancelAnimationFrame(animation);
-      animation = 0;
-      list.style.scrollSnapType = '';
+    function rollTo(i, newPace = PACE) {
+      goal = clamp(i, 0, end);
+      pace = newPace;
+      wake();
     }
-
-    function rollTo(i, duration = 750) {
-      stop();
-      goal = clamp(i, 0, items.length - 1);
-      const to = leftFor(goal);
-      if (calm.matches) { list.scrollLeft = to; return; }
-      const from = list.scrollLeft;
-      const start = performance.now();
-      list.style.scrollSnapType = 'none';
-      animation = requestAnimationFrame(function step(now) {
-        const t = clamp((now - start) / duration, 0, 1);
-        list.scrollLeft = from + (to - from) * (1 - (1 - t) ** 3);
-        if (t < 1) animation = requestAnimationFrame(step);
-        else stop();
-      });
-    }
-
     const userRoll = (i) => { touched = true; rollTo(i); };
-    // While still rolling, count from where it is heading, so quick clicks add up.
-    const heading = () => (animation && touched ? goal : index);
-    back.addEventListener('click', () => userRoll(heading() - 1));
-    next.addEventListener('click', () => userRoll(heading() + 1));
-    list.addEventListener('scroll', wake, { passive: true });
-    ['wheel', 'touchstart'].forEach((type) =>
-      list.addEventListener(type, (e) => {
-        if (type === 'wheel' && Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
-        touched = true;
-        stop();
-      }, { passive: true }));
+
+    back.addEventListener('click', () => userRoll(Math.round(goal) - 1));
+    next.addEventListener('click', () => userRoll(Math.round(goal) + 1));
     items.forEach((item, i) => item.link.addEventListener('focus', () => {
       if (item.link.matches(':focus-visible')) userRoll(i);
     }));
 
-    // Mouse drag. Touch already scrolls natively.
+    // Dragging, by mouse or finger. Vertical swipes still scroll the page,
+    // through touch-action in the CSS.
     let drag = null, suppressClick = false;
+    const soften = (p) => (p < 0 ? p * 0.3 : p > end ? end + (p - end) * 0.3 : p);
     list.addEventListener('dragstart', (e) => e.preventDefault());
     list.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
       suppressClick = false;
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
       touched = true;
-      stop();
-      drag = { x: e.clientX, left: list.scrollLeft, lastX: e.clientX, speed: 0, moved: false };
+      drag = { id: e.pointerId, x: e.clientX, from: 0, moved: false, trail: [] };
     });
-    addEventListener('pointermove', (e) => {
-      if (!drag) return;
-      const dx = e.clientX - drag.x;
-      if (!drag.moved && Math.abs(dx) > 5) {
+    list.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved) {
+        if (Math.abs(e.clientX - drag.x) < 6) return;
         drag.moved = true;
+        drag.x = e.clientX; // start from here, so nothing jumps
+        drag.from = pos;
+        held = true;
+        speed = 0;
         list.classList.add('is-dragging');
-        list.style.scrollSnapType = 'none';
+        list.setPointerCapture(e.pointerId);
       }
-      if (!drag.moved) return;
-      drag.speed = drag.speed * 0.6 + (e.clientX - drag.lastX) * 0.4;
-      drag.lastX = e.clientX;
-      list.scrollLeft = drag.left - dx;
+      goal = soften(drag.from - (e.clientX - drag.x) / width);
+      drag.trail.push({ t: e.timeStamp, p: goal });
+      while (drag.trail.length > 2 && e.timeStamp - drag.trail[0].t > 90) drag.trail.shift();
+      wake();
     });
-    const release = () => {
-      if (!drag) return;
-      const { moved, speed } = drag;
+    const release = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { moved, trail } = drag;
       drag = null;
       if (!moved) return;
       suppressClick = true;
+      held = false;
       list.classList.remove('is-dragging');
-      const landing = list.scrollLeft - speed * 14;
-      let best = 0;
-      items.forEach((_, i) => {
-        if (Math.abs(leftFor(i) - landing) < Math.abs(leftFor(best) - landing)) best = i;
-      });
-      rollTo(best);
+      // Carry the speed of the throw into the roll.
+      const first = trail[0], final = trail[trail.length - 1];
+      const time = (final.t - first.t) / 1000;
+      const fresh = e.timeStamp - final.t < 80;
+      speed = fresh && time > 0.01 ? clamp((final.p - first.p) / time, -9, 9) : 0;
+      pos = goal;
+      rollTo(Math.round(pos + speed * 0.22));
     };
-    addEventListener('pointerup', release);
-    addEventListener('pointercancel', release);
+    list.addEventListener('pointerup', release);
+    list.addEventListener('pointercancel', release);
     list.addEventListener('click', (e) => {
       if (!suppressClick) return;
       e.preventDefault();
       suppressClick = false;
     }, true);
 
-    let width = 0;
+    // Sideways trackpad or wheel movement.
+    let wheelTimer = 0;
+    list.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      touched = true;
+      const pixels = e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX;
+      rollTo(goal + pixels / width, 16);
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => rollTo(Math.round(goal)), 140);
+    }, { passive: false });
+
     new ResizeObserver(() => {
-      if (list.clientWidth === width) return;
-      const first = width === 0;
-      width = list.clientWidth;
-      stop();
-      list.scrollLeft = leftFor(first ? (calm.matches ? home() : Math.min(3, items.length - 1)) : index);
-      settle();
+      const now = items[0].link.getBoundingClientRect().width; // offsetWidth rounds, and the error adds up
+      if (!now || now === width) return;
+      const first = width === 1;
+      width = now;
+      if (first) rest();
+      else paint();
     }).observe(list);
 
     // They roll in once, the first time the row is seen.
     const seen = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       seen.disconnect();
-      if (!touched) rollTo(home(), 1700);
+      if (!touched) rollTo(home(), ENTRANCE);
     }, { threshold: 0.45 });
     seen.observe(list);
   }

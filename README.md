@@ -43,7 +43,7 @@ The sponsor appears in the header, on the opening curtain and inside the jewelle
 | Part | Behaviour |
 |---|---|
 | Menu | A silk panel unrolls behind the current section's link and slides between links |
-| ವಧು | Bangles roll one after another by swipe, mouse drag, side buttons or keyboard |
+| ವಧು | Each photo has a green and a red bangle that turn separately. Swipe, drag, or use the side buttons or keyboard |
 | ವರ | Pleats open on hover or focus; swipe on phones |
 | ಮದುವೆ ಅನುಭೂತಿ | A garland strings itself from photo to photo on scroll |
 | ಮದುವೆಯ ಶೋಕೇಸ್ | The jewellery box opens on scroll, tap or focus. Designed for four stories |
