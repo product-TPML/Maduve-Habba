@@ -19,7 +19,19 @@ Open http://localhost:8090. Opening `index.html` directly will not load stories:
 | `js/antarapata.js` | The cloth: simulation, WebGL drawing, rice shower |
 | `css/style.css` | Layouts; colours are at the top |
 | `assets/` | Logo artwork (from the logo PDF), portraits and sponsor artwork |
+| `data/` | Saved stories, used when the API cannot be reached |
+| `snapshot.py` | Refreshes the saved stories |
 | `serve.py` | Local preview only, not for production |
+
+## Saved stories (GitHub Pages)
+
+Preview: https://product-tpml.github.io/Maduve-Habba/
+
+The API blocks other sites, so GitHub Pages shows the stories saved in `data/`. Everywhere else, the saved stories are used only if the live API fails. They do not update by themselves. To refresh them:
+
+    python snapshot.py
+
+Then commit and push `data/`. Run it again after changing a collection or `data-limit` in `index.html`, or `FIELDS` in `js/stories.js`. Only the story text and links are saved; photos still load from Quintype.
 
 ## Stories
 

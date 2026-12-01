@@ -5,6 +5,11 @@ window.MH_CONFIG = {
   apiBase: '/maduvehabba/api/v1',
   imageBase: 'https://media.assettype.com/',
 
+  // Saved stories, used when the API cannot be reached. Refresh with: python snapshot.py
+  savedBase: 'data',
+  // GitHub Pages can never reach the API, so it goes straight to the saved stories.
+  savedOnly: location.hostname.endsWith('.github.io'),
+
   // Set to null when there is no sponsor: every placement disappears.
   // LAST SEASON'S SPONSOR. Confirm the sponsor, artwork and tracking link before launch.
   sponsor: {

@@ -1,0 +1,73 @@
+{
+ "slug": "the-wedding-shopping",
+ "items": [
+  {
+   "type": "story",
+   "story": {
+    "headline": "ಅತ್ಯದ್ಭುತ ಕನ್ನಡ ವಿವಾಹಗಳ ಖರೀದಿಗಳ ಪಟ್ಟಿ",
+    "slug": "the-wedding-shopping/a-complete-list-of-essential-purchases-for-a-traditional-kannada-wedding",
+    "url": "http://www.prajavani.net/maduvehabba/the-wedding-shopping/a-complete-list-of-essential-purchases-for-a-traditional-kannada-wedding",
+    "hero-image-s3-key": "maduvehabba/2026-02-05/y7vemmc9/MH-Wedding-Showcase-article-4-Wedding-Requirements-List.avif",
+    "hero-image-metadata": {
+     "width": 1344,
+     "height": 768,
+     "focus-point": [
+      672,
+      384
+     ]
+    }
+   }
+  },
+  {
+   "type": "story",
+   "story": {
+    "headline": "ಆಭರಣಗಳ ಪಯಣ... ವಿವಾಹಕ್ಕೆ ಸೂಕ್ತ ಆಯ್ಕೆ",
+    "slug": "the-wedding-shopping/the-journey-of-jewellery-the-perfect-choice-for-a-wedding",
+    "url": "http://www.prajavani.net/maduvehabba/the-wedding-shopping/the-journey-of-jewellery-the-perfect-choice-for-a-wedding",
+    "hero-image-s3-key": "maduvehabba/2026-01-28/v8axiii4/MH-Wedding-showcase-article-3-Wedding-Jewellery.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720,
+     "focus-point": [
+      640,
+      360
+     ]
+    }
+   }
+  },
+  {
+   "type": "story",
+   "story": {
+    "headline": "ಕರ್ನಾಟಕದ ಕನಸಿನ ವಿವಾಹ ಸ್ಥಳಗಳು",
+    "slug": "the-wedding-shopping/dream-wedding-destinations-of-karnataka",
+    "url": "http://www.prajavani.net/maduvehabba/the-wedding-shopping/dream-wedding-destinations-of-karnataka",
+    "hero-image-s3-key": "maduvehabba/2026-01-28/ool01j0n/MH-Bride-article-3-Wedding-Venue.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720,
+     "focus-point": [
+      640,
+      360
+     ]
+    }
+   }
+  },
+  {
+   "type": "story",
+   "story": {
+    "headline": "ಮದುವೆ ಶಾಪಿಂಗ್ ಖರ್ಚು ತಗ್ಗಿಸಬೇಕೆ? ಹೀಗೆ ಮಾಡಿ",
+    "slug": "the-wedding-shopping/smart-ways-to-minimise-wedding-shopping-costs",
+    "url": "http://www.prajavani.net/maduvehabba/the-wedding-shopping/smart-ways-to-minimise-wedding-shopping-costs",
+    "hero-image-s3-key": "maduvehabba/2026-01-27/q8xu81ym/MH-Wedding-showcase-article-1-Wedding-Shopping.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720,
+     "focus-point": [
+      640,
+      360
+     ]
+    }
+   }
+  }
+ ]
+}

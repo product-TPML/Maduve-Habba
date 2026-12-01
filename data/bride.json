@@ -1,0 +1,103 @@
+{
+ "slug": "bride",
+ "items": [
+  {
+   "type": "story",
+   "story": {
+    "headline": " ವಧುವಿನ ನಾನಾ ಕೇಶವಿನ್ಯಾಸಗಳು",
+    "slug": "bride/curated-collection-of-bridal-hairstyle-designs",
+    "url": "http://www.prajavani.net/maduvehabba/bride/curated-collection-of-bridal-hairstyle-designs",
+    "hero-image-s3-key": "maduvehabba/2026-01-27/rl9zecq1/MH-Bride-article-1-Hair-styles.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720,
+     "focus-point": [
+      640,
+      360
+     ]
+    }
+   }
+  },
+  {
+   "type": "story",
+   "story": {
+    "headline": "ವಧುವಿಗೆ ಮಿನುಗುವ ವಜ್ರದೊಡವೆ ಪ್ರೀತಿ",
+    "slug": "bride/sparkling-diamond-jewellery-a-brides-timeless-choice",
+    "url": "http://www.prajavani.net/maduvehabba/bride/sparkling-diamond-jewellery-a-brides-timeless-choice",
+    "hero-image-s3-key": "maduvehabba/2026-01-27/38ucfqzn/MH-Bride-article-2-Diamond-Jewellery.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720,
+     "focus-point": [
+      640,
+      360
+     ]
+    }
+   }
+  },
+  {
+   "type": "story",
+   "story": {
+    "headline": "ಅಂದ ಹೆಚ್ಚಿಸುವ ವಿಟೆಂಜ್‌ ಲುಕ್‌",
+    "slug": "bride/an-elegant-vintage-look-with-classic-charm",
+    "url": "http://www.prajavani.net/maduvehabba/bride/an-elegant-vintage-look-with-classic-charm",
+    "hero-image-s3-key": "maduvehabba/2026-01-27/zrdgy5yx/MH-Bride-article-5-Vintage-look.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720,
+     "focus-point": [
+      640,
+      360
+     ]
+    }
+   }
+  },
+  {
+   "type": "story",
+   "story": {
+    "headline": "ವಧುವಿನ ಅಂದ ಹೆಚ್ಚಿಸುವ ಡಿಸೈನರಿ ಬ್ಲೌಜ್‌",
+    "slug": "bride/designer-blouse-that-enhances-the-brides-elegance",
+    "url": "http://www.prajavani.net/maduvehabba/bride/designer-blouse-that-enhances-the-brides-elegance",
+    "hero-image-s3-key": "maduvehabba/2026-01-27/fi9foo5f/MH-Bride-article-6-Designer-Blouse.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "type": "story",
+   "story": {
+    "headline": "ಅರಿಸಿನ ಶಾಸ್ತ್ರದಿಂದ ಮುಹೂರ್ತದವರೆಗೆ: ವಧುವಿನ ಸೊಬಗಿನ ಅಲಂಕಾರಗಳ ಅನಾವರಣ",
+    "slug": "bride/turmeric-ceremony-to-the-muhurtham-unveiling-the-brides-elegant-adornments",
+    "url": "http://www.prajavani.net/maduvehabba/bride/turmeric-ceremony-to-the-muhurtham-unveiling-the-brides-elegant-adornments",
+    "hero-image-s3-key": "maduvehabba/2026-01-28/m86cst9x/MH-Bride-article-3-Haldi-Ceremony.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720,
+     "focus-point": [
+      640,
+      360
+     ]
+    }
+   }
+  },
+  {
+   "type": "story",
+   "story": {
+    "headline": "ಸೀರೆಗೆ ಮೆರುಗು ನೀಡುವ ಕುಚ್ಚು- ವಧುವಿನ ಅಲಂಕಾರ ವಿಭಾಗ",
+    "slug": "bride/kucchu-that-enhances-the-elegance-of-the-sari",
+    "url": "http://www.prajavani.net/maduvehabba/bride/kucchu-that-enhances-the-elegance-of-the-sari",
+    "hero-image-s3-key": "maduvehabba/2026-01-27/cnemkyjq/MH-Bride-article-4-Saree-Kucchu.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720,
+     "focus-point": [
+      640,
+      360
+     ]
+    }
+   }
+  }
+ ]
+}

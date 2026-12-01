@@ -1,0 +1,103 @@
+{
+ "slug": "bridegroom",
+ "items": [
+  {
+   "type": "story",
+   "story": {
+    "headline": "ದಿ ಅನ್‌ಸಂಗ್ ಹೀರೋಸ್: ವರನ ಸ್ನೇಹಿತನಿಗೆ ದಿನಚರಿ\n",
+    "slug": "bridegroom/the-unsung-heroes-a-day-in-the-life-of-the-grooms-friends",
+    "url": "http://www.prajavani.net/maduvehabba/bridegroom/the-unsung-heroes-a-day-in-the-life-of-the-grooms-friends",
+    "hero-image-s3-key": "maduvehabba/2026-02-09/55t8tipj/MH-Groom-article-4-Grooms-Friends.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720,
+     "focus-point": [
+      640,
+      360
+     ]
+    }
+   }
+  },
+  {
+   "type": "story",
+   "story": {
+    "headline": "ದೈನಂದಿನ ಶಾರೀರಿಕ ಫಿಟ್‌ನೆಸ್ ಮಾರ್ಗದರ್ಶನ\n",
+    "slug": "bridegroom/daily-physical-fitness-guidance-for-the-groom",
+    "url": "http://www.prajavani.net/maduvehabba/bridegroom/daily-physical-fitness-guidance-for-the-groom",
+    "hero-image-s3-key": "maduvehabba/2026-02-09/h0tphxuo/MH-Groom-article-6-Fitness-Awareness.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720,
+     "focus-point": [
+      640,
+      360
+     ]
+    }
+   }
+  },
+  {
+   "type": "story",
+   "story": {
+    "headline": "ಮುಹೂರ್ತದ ದಿನ ವರನಿಗೆ ಅತ್ಯಗತ್ಯವಾದ ಬೇಕಿರುವ ವಸ್ತುಗಳ ಪಟ್ಟಿ\n\n",
+    "slug": "bridegroom/list-of-essential-items-required-for-the-groom-on-the-wedding-day",
+    "url": "http://www.prajavani.net/maduvehabba/bridegroom/list-of-essential-items-required-for-the-groom-on-the-wedding-day",
+    "hero-image-s3-key": "maduvehabba/2026-02-09/huywk5uw/MH-Groom-article-5-Grooms-Accessories.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720,
+     "focus-point": [
+      640,
+      360
+     ]
+    }
+   }
+  },
+  {
+   "type": "story",
+   "story": {
+    "headline": "ಕರ್ನಾಟಕದ ನಿಜವಾದ ವರರು\n",
+    "slug": "bridegroom/karnatakas-true-pride-true-gems-of-karnataka",
+    "url": "http://www.prajavani.net/maduvehabba/bridegroom/karnatakas-true-pride-true-gems-of-karnataka",
+    "hero-image-s3-key": "maduvehabba/2026-02-09/o4otl1fv/MH-Groom-article-3-Real-Karnataka-Groom.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720
+    }
+   }
+  },
+  {
+   "type": "story",
+   "story": {
+    "headline": "ಮದುವೆಗೆ ಮುನ್ನ ಹೊಂದಿರಬೇಕಾದ ಫಿಟ್ನೆಸ್ ಗುರಿಗಳು",
+    "slug": "bridegroom/fitness-goals-to-achieve-before-marriage",
+    "url": "http://www.prajavani.net/maduvehabba/bridegroom/fitness-goals-to-achieve-before-marriage",
+    "hero-image-s3-key": "maduvehabba/2026-01-28/qi0cx5cx/MH-Groom-article-2-Fitness-Freak.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720,
+     "focus-point": [
+      640,
+      360
+     ]
+    }
+   }
+  },
+  {
+   "type": "story",
+   "story": {
+    "headline": "ಮದುಮಗನೇ…ಗಡ್ಡಕ್ಕೂ ಇರಲಿ ಆರೈಕೆ",
+    "slug": "bridegroom/dear-groom-your-beard-needs-love-too",
+    "url": "http://www.prajavani.net/maduvehabba/bridegroom/dear-groom-your-beard-needs-love-too",
+    "hero-image-s3-key": "maduvehabba/2026-01-27/q3qbk4e2/MH-Groom-article-1-Grooms-Beard.avif",
+    "hero-image-metadata": {
+     "width": 1280,
+     "height": 720,
+     "focus-point": [
+      640,
+      360
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -19,7 +19,9 @@ The scripts load with `defer`, in this order: `config`, `menu`, `collections`, `
 - The API sends no CORS headers, so production must be same-origin on `www.prajavani.net`. `serve.py` proxies collection requests for local preview only.
 - API text is added with `textContent`. Story links must point to Prajavani and are changed to `https`; anything else falls back to the story slug.
 - Images come from `media.assettype.com` with `srcset`. Crops use the CMS focus point when there is one.
-- Requests time out after 10 seconds and show a retry button. An empty section is hidden, unless it has a sponsor; then only its story list is removed.
+- **Fallback:** if the live request fails (network error, 10-second timeout, HTTP error or invalid JSON), that section loads `data/{slug}.json` and logs a warning. On `*.github.io` (`savedOnly` in `config.js`), it goes straight to the saved file. A successful but empty live response is kept.
+- `snapshot.py` writes `data/`. It reads the slugs, limits and fields from the page code, and changes nothing unless every collection returns stories. The files have the same shape as the API response, so both use the same code. They are only as recent as the last run.
+- If the saved file fails too, the section shows a retry button, which tries the live API first again (except on GitHub Pages). An empty section is hidden, unless it has a sponsor; then only its story list is removed.
 
 API details are in the shared `api docs` repo, in `quintype-qt-website-api.md`.
 

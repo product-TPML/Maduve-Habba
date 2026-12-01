@@ -70,21 +70,34 @@
     return link;
   }
 
-  async function fetchCollection(slug, limit) {
+  async function fetchStories(url, limit) {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
     try {
-      const response = await fetch(
-        `${cfg.apiBase}/collections/${slug}?limit=${limit}&fields=${FIELDS}`,
-        { signal: abort.signal }
-      );
-      if (!response.ok) throw new Error(`${slug}: HTTP ${response.status}`);
+      const response = await fetch(url, { signal: abort.signal });
+      if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
       const data = await response.json();
       return (data.items || [])
         .filter((item) => item.type === 'story' && item.story && item.story.headline)
-        .map((item) => item.story);
+        .map((item) => item.story)
+        .slice(0, limit);
     } finally {
       clearTimeout(timer);
+    }
+  }
+
+  // Live stories first. The saved copy is used only if that request fails. An
+  // empty live collection is a real answer, so it is not replaced.
+  async function fetchCollection(slug, limit) {
+    const saved = () => fetchStories(`${cfg.savedBase}/${slug}.json`, limit);
+    if (cfg.savedOnly) return saved();
+    try {
+      return await fetchStories(
+        `${cfg.apiBase}/collections/${slug}?limit=${limit}&fields=${FIELDS}`, limit
+      );
+    } catch (error) {
+      console.warn(`Maduve Habba: using the saved stories for ${slug}`, error);
+      return saved();
     }
   }
 
