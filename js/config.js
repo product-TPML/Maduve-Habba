@@ -1,0 +1,16 @@
+// Season settings. Change the sponsor here; nothing else needs editing.
+window.MH_CONFIG = {
+  // Same-origin on prajavani.net. serve.py proxies this path for local preview,
+  // because the API sends no CORS headers.
+  apiBase: '/maduvehabba/api/v1',
+  imageBase: 'https://media.assettype.com/',
+
+  // Set to null when there is no sponsor: both placements disappear.
+  // LAST SEASON'S SPONSOR. Confirm the sponsor, artwork and tracking link before launch.
+  sponsor: {
+    name: 'GRT Brides',
+    url: 'https://www.grtjewels.com/grtbrides/?utm_source=Prajavani&utm_medium=banner_fixed&utm_campaign=GRTBrides_BLR_26&utm_id=26',
+    logo: { src: 'assets/sponsor-logo.webp', width: 244, height: 92, background: '#fff6cf' },
+    panel: { src: 'assets/sponsor-showcase.webp', width: 1200, height: 1500 }
+  }
+};

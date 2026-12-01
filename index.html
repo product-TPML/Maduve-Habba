@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="kn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ಮದುವೆ ಹಬ್ಬ | ಪ್ರಜಾವಾಣಿ</title>
+  <meta name="description" content="ವಧು, ವರ, ಮದುವೆ ಅನುಭೂತಿ ಮತ್ತು ಮದುವೆಯ ಶೋಕೇಸ್: ಪ್ರಜಾವಾಣಿ ಮದುವೆ ಹಬ್ಬ.">
+  <link rel="canonical" href="https://www.prajavani.net/maduvehabba">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="https://www.prajavani.net/maduvehabba/favicon.ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://media.assettype.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Kannada:wdth,wght@75..125,400..800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Decide before first paint whether the cloth will hang, so the couple never flashes first. -->
+  <script>
+    (function () {
+      var seen = false;
+      try { seen = sessionStorage.getItem('mh-unveiled') === '1'; } catch (e) {}
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!seen && !calm && !location.hash && window.WebGLRenderingContext) {
+        document.documentElement.classList.add('is-veiled');
+        // If the scripts never load, do not leave the couple covered.
+        window.__mhVeilGuard = setTimeout(function () {
+          document.documentElement.classList.remove('is-veiled');
+        }, 4000);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#bride">ಲೇಖನಗಳಿಗೆ ಹೋಗಿ</a>
+
+  <header class="top">
+    <a class="top__logo" href="https://www.prajavani.net/maduvehabba" aria-label="ಮದುವೆ ಹಬ್ಬ, ಮುಖಪುಟ">
+      <img src="assets/wordmark.webp" width="900" height="218" alt="ಮದುವೆ ಹಬ್ಬ">
+    </a>
+    <nav class="top__nav" aria-label="ವಿಭಾಗಗಳು">
+      <a href="#bride">ವಧು</a>
+      <a href="#bridegroom">ವರ</a>
+      <a href="#the-wedding-experience">ಮದುವೆ ಅನುಭೂತಿ</a>
+      <a href="#the-wedding-shopping">ಮದುವೆಯ ಶೋಕೇಸ್</a>
+    </nav>
+    <a class="top__sponsor" data-sponsor="header" hidden></a>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="ಮದುವೆ ಹಬ್ಬ">
+      <h1 class="sr-only">ಮದುವೆ ಹಬ್ಬ</h1>
+      <a class="hero__half hero__half--bride" href="#bride">
+        <img src="assets/bride.webp" srcset="assets/bride-720.webp 720w, assets/bride.webp 1200w"
+             sizes="(max-width: 899px) 110vw, 54vw" width="1200" height="1500" alt="" fetchpriority="high">
+        <span>ವಧು</span>
+      </a>
+      <a class="hero__half hero__half--groom" href="#bridegroom">
+        <img src="assets/groom.webp" srcset="assets/groom-720.webp 720w, assets/groom.webp 1200w"
+             sizes="(max-width: 899px) 110vw, 54vw" width="1200" height="1500" alt="" fetchpriority="high">
+        <span>ವರ</span>
+      </a>
+      <div class="hero__veil" aria-hidden="true"></div>
+      <canvas class="hero__cloth" aria-hidden="true"></canvas>
+      <canvas class="hero__akshate" aria-hidden="true"></canvas>
+      <button class="hero__action" type="button" hidden>ಅಂತರಪಟ ಸರಿಸಿ</button>
+    </section>
+
+    <section class="block bride" id="bride" data-collection="bride" data-limit="6">
+      <div class="block__head">
+        <h2>ವಧು</h2>
+        <p>ವಧುವಿನ ಸಿಂಗಾರ, ಸಂಭ್ರಮದ ಸಾಕಾರ</p>
+      </div>
+      <div class="stories" aria-busy="true"></div>
+      <a class="more" href="https://www.prajavani.net/maduvehabba/bride">ವಧು ವಿಭಾಗದ ಎಲ್ಲ ಲೇಖನಗಳು</a>
+    </section>
+
+    <section class="block groom" id="bridegroom" data-collection="bridegroom" data-limit="6">
+      <div class="block__head"><h2>ವರ</h2></div>
+      <div class="stories" aria-busy="true"></div>
+      <a class="more" href="https://www.prajavani.net/maduvehabba/bridegroom">ವರ ವಿಭಾಗದ ಎಲ್ಲ ಲೇಖನಗಳು</a>
+    </section>
+
+    <section class="block experience" id="the-wedding-experience" data-collection="the-wedding-experience" data-limit="7">
+      <div class="block__head"><h2>ಮದುವೆ ಅನುಭೂತಿ</h2></div>
+      <div class="stories" aria-busy="true"></div>
+      <a class="more" href="https://www.prajavani.net/maduvehabba/the-wedding-experience">ಮದುವೆ ಅನುಭೂತಿಯ ಎಲ್ಲ ಲೇಖನಗಳು</a>
+    </section>
+
+    <section class="block showcase" id="the-wedding-shopping" data-collection="the-wedding-shopping" data-limit="4">
+      <div class="block__head"><h2>ಮದುವೆಯ ಶೋಕೇಸ್</h2></div>
+      <div class="showcase__body">
+        <div class="stories" aria-busy="true"></div>
+        <a class="sponsor-panel" data-sponsor="panel" hidden></a>
+      </div>
+      <a class="more" href="https://www.prajavani.net/maduvehabba/the-wedding-shopping">ಶೋಕೇಸ್‌ನ ಎಲ್ಲ ಲೇಖನಗಳು</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <img src="assets/emblem.webp" width="720" height="581" alt="" loading="lazy">
+    <p>© ಮದುವೆ ಹಬ್ಬ, ಪ್ರಜಾವಾಣಿ</p>
+  </footer>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/stories.js" defer></script>
+  <script src="js/antarapata.js" defer></script>
+</body>
+</html>
