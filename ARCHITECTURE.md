@@ -1,6 +1,6 @@
 # Architecture
 
-A static home page for Prajavani's Maduve Habba section: plain HTML, CSS and JavaScript, with no build step. Not live yet. See `README.md` for preview and editing steps.
+A static home page for Prajavani's Maduve Habba section: plain HTML, CSS and JavaScript, with no build step needed to run it. Not live yet. See `README.md` for preview and editing steps.
 
 ## Flow
 
@@ -24,6 +24,10 @@ The scripts load with `defer`, in this order: `config`, `menu`, `collections`, `
 - If the saved file fails too, the section shows a retry button, which tries the live API first again (except on GitHub Pages). An empty section is hidden, unless it has a sponsor; then only its story list is removed.
 
 API details are in the shared `api docs` repo, in `quintype-qt-website-api.md`.
+
+## Single-file build (`build.py`)
+
+The source stays buildless; `build.py` is an optional step that writes `dist/index.html`. It inlines the CSS, scripts, `assets/`, the Google Font and the favicon, and sets `window.MH_INLINE` to the saved stories. `stories.js` uses it in place of `data/` for the fallback. Story photos are not embedded; they load from `media.assettype.com` as usual. Opened as `file:`, it skips the live API. Responsive `srcset` is dropped for the embedded artwork. Nothing is written if a download or an expected tag is missing.
 
 ## Cloth (`js/antarapata.js`)
 

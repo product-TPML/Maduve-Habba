@@ -7,6 +7,8 @@
   const FIELDS = 'headline,slug,url,hero-image-s3-key,hero-image-metadata,hero-image-alt-text';
   const WIDTHS = [320, 480, 720, 1080, 1440];
   const TIMEOUT_MS = 10000;
+  // Set only in the single-file build (build.py): saved stories.
+  const inline = window.MH_INLINE;
 
   // `sizes` per layout, so phones do not download desktop images.
   const SIZES = {
@@ -70,17 +72,20 @@
     return link;
   }
 
+  function pickStories(data, limit) {
+    return (data.items || [])
+      .filter((item) => item.type === 'story' && item.story && item.story.headline)
+      .map((item) => item.story)
+      .slice(0, limit);
+  }
+
   async function fetchStories(url, limit) {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
     try {
       const response = await fetch(url, { signal: abort.signal });
       if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-      const data = await response.json();
-      return (data.items || [])
-        .filter((item) => item.type === 'story' && item.story && item.story.headline)
-        .map((item) => item.story)
-        .slice(0, limit);
+      return pickStories(await response.json(), limit);
     } finally {
       clearTimeout(timer);
     }
@@ -89,8 +94,11 @@
   // Live stories first. The saved copy is used only if that request fails. An
   // empty live collection is a real answer, so it is not replaced.
   async function fetchCollection(slug, limit) {
-    const saved = () => fetchStories(`${cfg.savedBase}/${slug}.json`, limit);
-    if (cfg.savedOnly) return saved();
+    const saved = async () => (inline
+      ? pickStories(inline.stories[slug], limit)
+      : fetchStories(`${cfg.savedBase}/${slug}.json`, limit));
+    // Opened as a file, the single-file build has no API to ask.
+    if (cfg.savedOnly || (inline && location.protocol === 'file:')) return saved();
     try {
       return await fetchStories(
         `${cfg.apiBase}/collections/${slug}?limit=${limit}&fields=${FIELDS}`, limit

@@ -21,7 +21,14 @@ Open http://localhost:8090. Opening `index.html` directly will not load stories:
 | `assets/` | Logo artwork (from the logo PDF), portraits and sponsor artwork |
 | `data/` | Saved stories, used when the API cannot be reached |
 | `snapshot.py` | Refreshes the saved stories |
+| `build.py` | Builds the single-file `dist/index.html` |
 | `serve.py` | Local preview only, not for production |
+
+## Single-file build
+
+    python build.py
+
+Writes `dist/index.html` (not committed), which opens without a server: CSS, scripts, artwork, font and saved stories are all inside it. Story photos still load from Quintype. Served over http(s), it still asks the live API first. Run `python snapshot.py` first for newer saved stories. Story and sponsor links still go to the web.
 
 ## Saved stories (GitHub Pages)
 
